@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="PAYROLL_PROCESSING" MenuModule="HCM_MAIN_MENU" ConsoleWindow="WIN_MAIN">
+    <Coordinate CharacterCellWidth="7" CharacterCellHeight="14" CoordinateSystem="Real" RealUnit="Pixel"/>
+    <Alert Name="ALT_ERROR" AlertStyle="Stop" Title="Enterprise HCM Error" AlertMessage="Validation error encountered." Button1Label="OK"/>
+    <Alert Name="ALT_CONFIRM" AlertStyle="Caution" Title="Confirm Governance Action" AlertMessage="Confirm submitting changes?" Button1Label="Approve" Button2Label="Cancel"/>
+    <Window Name="WIN_MAIN" Title="Monthly Payroll Cycle Processing &amp;amp; Payslips" Width="960" Height="620" PrimaryCanvas="CNV_MAIN"/>
+    <Canvas Name="CNV_MAIN" CanvasType="Tab" WindowName="WIN_MAIN" Width="960" Height="620" ViewportWidth="960" ViewportHeight="620">
+      <TabPage Name="TP_CORE" Label="Core Record"/>
+      <TabPage Name="TP_DETAIL" Label="Related &amp; Audit Details"/>
+    </Canvas>
+    <Block Name="PAYROLL_RUNS" DatabaseBlock="true" QueryDataSourceName="PAYROLL_RUNS" DMLDataName="PAYROLL_RUNS" OrderByClause="PERIOD DESC" LockMode="Automatic" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="ID" ItemType="Text Item" ColumnName="ID" DataType="Char" MaximumLength="36" Prompt="Run ID" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="30" Width="260" Height="24"  />
+      <Item Name="PERIOD" ItemType="Text Item" ColumnName="PERIOD" DataType="Char" MaximumLength="7" Prompt="Period (YYYY-MM)" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="64" Width="260" Height="24"  />
+      <Item Name="STATUS" ItemType="Text Item" ColumnName="STATUS" DataType="Char" MaximumLength="30" Prompt="Status" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="98" Width="260" Height="24"  />
+      <Item Name="TOTAL_GROSS_PAY" ItemType="Text Item" ColumnName="TOTAL_GROSS_PAY" DataType="Number" MaximumLength="22" Prompt="Gross Total" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="132" Width="260" Height="24"  />
+      <Item Name="TOTAL_NET_PAY" ItemType="Text Item" ColumnName="TOTAL_NET_PAY" DataType="Number" MaximumLength="22" Prompt="Net Pay" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="166" Width="260" Height="24"  />
+      <Item Name="BTN_ACTION" ItemType="Push Button" DatabaseItem="false" Label="Verify Financials" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="200" Width="180" Height="28">
+        <Trigger Name="WHEN-BUTTON-PRESSED" TriggerText="COMMIT_FORM;"/>
+      </Item>
+      <Relation Name="REL_MASTER_DETAIL" DetailBlock="PAYSLIPS" JoinCondition="PAYSLIPS.PAYROLL_RUN_ID = PAYROLL_RUNS.ID" PreventMasterlessOperations="true" DeleteRecord="Isolated"/>
+    </Block>
+    <Block Name="PAYSLIPS" DatabaseBlock="true" QueryDataSourceName="PAYSLIPS" DMLDataName="PAYSLIPS" RecordsDisplayCount="6" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="EMPLOYEE_CODE" ItemType="Text Item" ColumnName="EMPLOYEE_CODE" DataType="Char" MaximumLength="30" Prompt="Code" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="40" YPosition="320" Width="160" Height="24"/>
+      <Item Name="EMPLOYEE_NAME" ItemType="Text Item" ColumnName="EMPLOYEE_NAME" DataType="Char" MaximumLength="160" Prompt="Name" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="210" YPosition="320" Width="160" Height="24"/>
+      <Item Name="NET_SALARY" ItemType="Text Item" ColumnName="NET_SALARY" DataType="Number" MaximumLength="22" Prompt="Net Pay" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="380" YPosition="320" Width="160" Height="24"/>
+      <Item Name="PAYMENT_STATUS" ItemType="Text Item" ColumnName="PAYMENT_STATUS" DataType="Char" MaximumLength="30" Prompt="Status" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="550" YPosition="320" Width="160" Height="24"/>
+    </Block>
+    <ProgramUnit Name="PU_EXEC_ACTION" ProgramUnitType="Procedure" ProgramUnitText="PROCEDURE pu_exec_action IS BEGIN EXECUTE_QUERY; END;"/>
+    <Trigger Name="WHEN-NEW-FORM-INSTANCE" TriggerText="SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW, WINDOW_STATE, MAXIMIZE); EXECUTE_QUERY;"/>
+    <Trigger Name="ON-ERROR" TriggerText="DECLARE v_err VARCHAR2(200) := ERROR_TYPE || '-' || TO_CHAR(ERROR_CODE) || ': ' || ERROR_TEXT; BEGIN SET_ALERT_PROPERTY('ALT_ERROR', ALERT_MESSAGE_TEXT, v_err); IF SHOW_ALERT('ALT_ERROR') = ALERT_BUTTON1 THEN NULL; END IF; RAISE FORM_TRIGGER_FAILURE; END;"/>
+  </FormModule>
+</Module>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <MenuModule Name="HCM_MAIN_MENU" MainMenu="MNU_MAIN" ShareLibrary="true">
+    <Menu Name="MNU_MAIN" Title="Enterprise HCM">
+      <MenuItem Name="MI_CORE" Label="Core HCM" CommandType="Menu" SubMenuName="MNU_CORE"/>
+      <MenuItem Name="MI_PAY_AST" Label="Payroll &amp; Assets" CommandType="Menu" SubMenuName="MNU_PAY_AST"/>
+      <MenuItem Name="MI_INTEL" Label="Intelligence Engines" CommandType="Menu" SubMenuName="MNU_INTEL"/>
+      <MenuItem Name="MI_EXIT" Label="Sign Out" CommandType="PL/SQL" MenuItemCode="EXIT_FORM(NO_VALIDATE);"/>
+    </Menu>
+    <Menu Name="MNU_CORE" Title="Workforce &amp; Onboarding">
+      <MenuItem Name="MI_EMP" Label="Employee Master" CommandType="PL/SQL" MenuItemCode="CALL_FORM('EMPLOYEE_MASTER');"/>
+      <MenuItem Name="MI_ONB" Label="Employee Onboarding" CommandType="PL/SQL" MenuItemCode="CALL_FORM('EMPLOYEE_ONBOARDING');"/>
+      <MenuItem Name="MI_APP" Label="Approval Center" CommandType="PL/SQL" MenuItemCode="CALL_FORM('APPROVAL_CENTER');"/>
+    </Menu>
+    <Menu Name="MNU_PAY_AST" Title="Payroll &amp; Assets">
+      <MenuItem Name="MI_PAY_M" Label="Payroll Master &amp; Structures" CommandType="PL/SQL" MenuItemCode="CALL_FORM('PAYROLL_MASTER');"/>
+      <MenuItem Name="MI_PAY_P" Label="Payroll Processing" CommandType="PL/SQL" MenuItemCode="CALL_FORM('PAYROLL_PROCESSING');"/>
+      <MenuItem Name="MI_AST_M" Label="IT Asset Master" CommandType="PL/SQL" MenuItemCode="CALL_FORM('ASSET_MASTER');"/>
+      <MenuItem Name="MI_AST_A" Label="IT Asset Allocation" CommandType="PL/SQL" MenuItemCode="CALL_FORM('ASSET_ALLOCATION');"/>
+    </Menu>
+    <Menu Name="MNU_INTEL" Title="Control Tower &amp; Compliance">
+      <MenuItem Name="MI_TOWER" Label="Lifecycle Control Tower" CommandType="PL/SQL" MenuItemCode="CALL_FORM('LIFECYCLE_CONTROL_TOWER');"/>
+      <MenuItem Name="MI_SKILLS" Label="Workforce Skills Intelligence" CommandType="PL/SQL" MenuItemCode="CALL_FORM('WORKFORCE_SKILLS');"/>
+      <MenuItem Name="MI_AUDIT" Label="Compliance Evidence Viewer" CommandType="PL/SQL" MenuItemCode="CALL_FORM('HCM_AUDIT_VIEWER');"/>
+    </Menu>
+  </MenuModule>
+</Module>

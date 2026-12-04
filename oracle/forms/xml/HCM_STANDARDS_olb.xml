@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <ObjectLibrary Name="HCM_STANDARDS" ObjectCount="4">
+    <ObjectLibraryTab Name="HCM_UI_STANDARDS" Label="Enterprise HCM Standards" ObjectCount="4">
+      <ObjectGroup Name="GRP_HCM_STANDARD_ALERTS" ObjectGroupType="22">
+        <ObjectGroupChild Name="ALT_ERROR" Type="Alert"/>
+        <ObjectGroupChild Name="ALT_CONFIRM" Type="Alert"/>
+        <ObjectGroupChild Name="VA_HEADER" Type="VisualAttribute"/>
+        <ObjectGroupChild Name="VA_REQUIRED" Type="VisualAttribute"/>
+      </ObjectGroup>
+    </ObjectLibraryTab>
+    <Alert Name="ALT_ERROR" AlertStyle="Stop" Title="Enterprise HCM Error" AlertMessage="Operation could not be completed." Button1Label="OK"/>
+    <Alert Name="ALT_CONFIRM" AlertStyle="Caution" Title="Confirm Governance Action" AlertMessage="Proceed with transaction?" Button1Label="Confirm" Button2Label="Cancel"/>
+    <VisualAttribute Name="VA_HEADER" FontName="Segoe UI" FontSize="1100" FontWeight="Bold" ForegroundColor="white" BackColor="r15g23b42"/>
+    <VisualAttribute Name="VA_REQUIRED" FontName="Segoe UI" FontSize="900" BackColor="r254g249b195" ForegroundColor="black"/>
+  </ObjectLibrary>
+</Module>

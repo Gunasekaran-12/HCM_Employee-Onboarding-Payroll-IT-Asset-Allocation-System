@@ -1,0 +1,79 @@
+services:
+  mysql:
+    image: mysql:8.0.40
+    container_name: hcm-mysql
+    profiles: ["dev", "default"]
+    environment:
+      MYSQL_DATABASE: hcm_db
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set}
+    ports:
+      - "3306:3306"
+    volumes:
+      - hcm_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    container_name: hcm-oracle
+    profiles: ["oracle"]
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_DB_PASSWORD:?ORACLE_DB_PASSWORD must be set}
+      APP_USER: ${ORACLE_DB_USERNAME:-hcm_app}
+      APP_USER_PASSWORD: ${ORACLE_DB_PASSWORD:?ORACLE_DB_PASSWORD must be set}
+    ports:
+      - "1521:1521"
+    volumes:
+      - hcm_oracle_data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    container_name: hcm-backend
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      SERVER_PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/hcm_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: ${DB_PASSWORD:-}
+      ORACLE_DB_URL: jdbc:oracle:thin:@oracle:1521/FREEPDB1
+      ORACLE_DB_USERNAME: ${ORACLE_DB_USERNAME:-hcm_app}
+      ORACLE_DB_PASSWORD: ${ORACLE_DB_PASSWORD:-}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+    ports:
+      - "8080:8080"
+    volumes:
+      - hcm_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    container_name: hcm-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  hcm_mysql_data:
+  hcm_oracle_data:
+  hcm_uploads:

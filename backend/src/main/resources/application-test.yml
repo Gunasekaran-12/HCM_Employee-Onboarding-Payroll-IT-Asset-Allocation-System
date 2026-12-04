@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:hcm_test_db;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    show-sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/mysql
+
+app:
+  jwt:
+    # Dedicated ephemeral test key only used during automated JUnit/MockMvc runs
+    secret: VGVzdE9ubHlKV1RTZWNyZXRLZXlGb3JIQ01FbnRlcnByaXNlVGVzdFN1aXRlMjAyNk9yYWNsZUFuZE15U1FM
+    cookie-secure: false
+
+springdoc:
+  swagger-ui:
+    enabled: false

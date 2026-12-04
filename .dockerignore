@@ -1,0 +1,19 @@
+# Build outputs & caches
+backend/target/
+hcm-frontend/node_modules/
+hcm-frontend/dist/
+*/uploads/
+uploads/
+
+# Environment secrets & local logs
+.env
+.env.local
+*.log
+*.tmp
+
+# Git & IDE metadata
+.git/
+.github/
+.vscode/
+.idea/
+*.iml

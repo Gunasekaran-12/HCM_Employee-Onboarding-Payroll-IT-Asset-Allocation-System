@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="ASSET_MASTER" MenuModule="HCM_MAIN_MENU" ConsoleWindow="WIN_MAIN">
+    <Coordinate CharacterCellWidth="7" CharacterCellHeight="14" CoordinateSystem="Real" RealUnit="Pixel"/>
+    <Alert Name="ALT_ERROR" AlertStyle="Stop" Title="Enterprise HCM Error" AlertMessage="Validation error encountered." Button1Label="OK"/>
+    <Alert Name="ALT_CONFIRM" AlertStyle="Caution" Title="Confirm Governance Action" AlertMessage="Confirm submitting changes?" Button1Label="Approve" Button2Label="Cancel"/>
+    <Window Name="WIN_MAIN" Title="IT Asset Inventory, Warranty &amp;amp; Maintenance" Width="960" Height="620" PrimaryCanvas="CNV_MAIN"/>
+    <Canvas Name="CNV_MAIN" CanvasType="Tab" WindowName="WIN_MAIN" Width="960" Height="620" ViewportWidth="960" ViewportHeight="620">
+      <TabPage Name="TP_CORE" Label="Core Record"/>
+      <TabPage Name="TP_DETAIL" Label="Related &amp; Audit Details"/>
+    </Canvas>
+    <RecordGroup Name="RG_ASSET_CATS" RecordGroupType="Query" RecordGroupQuery="SELECT id, name FROM asset_categories ORDER BY name">
+      <RecordGroupColumn Name="ID" ColumnDataType="Character" MaximumLength="120"/>
+    </RecordGroup>
+    <LOV Name="LOV_ASSET_CATS" RecordGroupName="RG_ASSET_CATS" Title="Select Valid Value" Width="400" Height="300">
+      <LOVColumnMapping Name="ID" Title="ID" DisplayWidth="200" ReturnItem="ASSETS.CATEGORY_ID"/>
+    </LOV>
+    <Block Name="ASSETS" DatabaseBlock="true" QueryDataSourceName="ASSETS" DMLDataName="ASSETS" OrderByClause="ASSET_TAG" LockMode="Automatic" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="ID" ItemType="Text Item" ColumnName="ID" DataType="Char" MaximumLength="36" Prompt="Asset ID" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="30" Width="260" Height="24"  />
+      <Item Name="ASSET_TAG" ItemType="Text Item" ColumnName="ASSET_TAG" DataType="Char" MaximumLength="50" Prompt="Asset Tag" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="64" Width="260" Height="24"  />
+      <Item Name="SERIAL_NUMBER" ItemType="Text Item" ColumnName="SERIAL_NUMBER" DataType="Char" MaximumLength="100" Prompt="Serial Number" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="98" Width="260" Height="24"  />
+      <Item Name="NAME" ItemType="Text Item" ColumnName="NAME" DataType="Char" MaximumLength="150" Prompt="Asset Name" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="132" Width="260" Height="24"  />
+      <Item Name="CATEGORY_ID" ItemType="Text Item" ColumnName="CATEGORY_ID" DataType="Char" MaximumLength="36" Prompt="Category" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="166" Width="260" Height="24" LovName="LOV_ASSET_CATS" />
+      <Item Name="STATUS" ItemType="Text Item" ColumnName="STATUS" DataType="Char" MaximumLength="30" Prompt="Status" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="200" Width="260" Height="24"  />
+      <Item Name="PURCHASE_COST" ItemType="Text Item" ColumnName="PURCHASE_COST" DataType="Number" MaximumLength="20" Prompt="Cost" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="234" Width="260" Height="24"  />
+      <Item Name="BTN_ACTION" ItemType="Push Button" DatabaseItem="false" Label="Save Asset Record" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="268" Width="180" Height="28">
+        <Trigger Name="WHEN-BUTTON-PRESSED" TriggerText="COMMIT_FORM;"/>
+      </Item>
+      <Relation Name="REL_MASTER_DETAIL" DetailBlock="ASSET_MAINTENANCE" JoinCondition="ASSET_MAINTENANCE.ASSET_ID = ASSETS.ID" PreventMasterlessOperations="true" DeleteRecord="Isolated"/>
+    </Block>
+    <Block Name="ASSET_MAINTENANCE" DatabaseBlock="true" QueryDataSourceName="ASSET_MAINTENANCE" DMLDataName="ASSET_MAINTENANCE" RecordsDisplayCount="6" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="ISSUE_DESCRIPTION" ItemType="Text Item" ColumnName="ISSUE_DESCRIPTION" DataType="Char" MaximumLength="200" Prompt="Issue" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="40" YPosition="320" Width="160" Height="24"/>
+      <Item Name="MAINTENANCE_COST" ItemType="Text Item" ColumnName="MAINTENANCE_COST" DataType="Number" MaximumLength="20" Prompt="Repair Cost" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="210" YPosition="320" Width="160" Height="24"/>
+      <Item Name="STATUS" ItemType="Text Item" ColumnName="STATUS" DataType="Char" MaximumLength="30" Prompt="Ticket Status" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="380" YPosition="320" Width="160" Height="24"/>
+    </Block>
+    <ProgramUnit Name="PU_EXEC_ACTION" ProgramUnitType="Procedure" ProgramUnitText="PROCEDURE pu_exec_action IS BEGIN COMMIT_FORM; END;"/>
+    <Trigger Name="WHEN-NEW-FORM-INSTANCE" TriggerText="SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW, WINDOW_STATE, MAXIMIZE); EXECUTE_QUERY;"/>
+    <Trigger Name="ON-ERROR" TriggerText="DECLARE v_err VARCHAR2(200) := ERROR_TYPE || '-' || TO_CHAR(ERROR_CODE) || ': ' || ERROR_TEXT; BEGIN SET_ALERT_PROPERTY('ALT_ERROR', ALERT_MESSAGE_TEXT, v_err); IF SHOW_ALERT('ALT_ERROR') = ALERT_BUTTON1 THEN NULL; END IF; RAISE FORM_TRIGGER_FAILURE; END;"/>
+  </FormModule>
+</Module>

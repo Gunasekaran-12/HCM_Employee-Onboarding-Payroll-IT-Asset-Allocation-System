@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="ASSET_ALLOCATION" MenuModule="HCM_MAIN_MENU" ConsoleWindow="WIN_MAIN">
+    <Coordinate CharacterCellWidth="7" CharacterCellHeight="14" CoordinateSystem="Real" RealUnit="Pixel"/>
+    <Alert Name="ALT_ERROR" AlertStyle="Stop" Title="Enterprise HCM Error" AlertMessage="Validation error encountered." Button1Label="OK"/>
+    <Alert Name="ALT_CONFIRM" AlertStyle="Caution" Title="Confirm Governance Action" AlertMessage="Confirm submitting changes?" Button1Label="Approve" Button2Label="Cancel"/>
+    <Window Name="WIN_MAIN" Title="IT Hardware Custody Allocation (Lock Protected)" Width="960" Height="620" PrimaryCanvas="CNV_MAIN"/>
+    <Canvas Name="CNV_MAIN" CanvasType="Tab" WindowName="WIN_MAIN" Width="960" Height="620" ViewportWidth="960" ViewportHeight="620">
+      <TabPage Name="TP_CORE" Label="Core Record"/>
+      <TabPage Name="TP_DETAIL" Label="Related &amp; Audit Details"/>
+    </Canvas>
+    <RecordGroup Name="RG_ACTIVE_EMP" RecordGroupType="Query" RecordGroupQuery="SELECT id, employee_code FROM employees WHERE status IN ('ACTIVE','PROBATION') ORDER BY employee_code">
+      <RecordGroupColumn Name="ID" ColumnDataType="Character" MaximumLength="120"/>
+    </RecordGroup>
+    <LOV Name="LOV_ACTIVE_EMPLOYEES" RecordGroupName="RG_ACTIVE_EMP" Title="Select Valid Value" Width="400" Height="300">
+      <LOVColumnMapping Name="ID" Title="ID" DisplayWidth="200" ReturnItem="ASSETS.ALLOCATED_EMPLOYEE_ID"/>
+    </LOV>
+    <Block Name="ASSETS" DatabaseBlock="true" QueryDataSourceName="ASSETS" DMLDataName="ASSETS" OrderByClause="ASSET_TAG" LockMode="Immediate" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="ID" ItemType="Text Item" ColumnName="ID" DataType="Char" MaximumLength="36" Prompt="Asset ID" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="30" Width="260" Height="24"  />
+      <Item Name="ASSET_TAG" ItemType="Text Item" ColumnName="ASSET_TAG" DataType="Char" MaximumLength="50" Prompt="Asset Tag" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="64" Width="260" Height="24"  />
+      <Item Name="STATUS" ItemType="Text Item" ColumnName="STATUS" DataType="Char" MaximumLength="30" Prompt="Status" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="98" Width="260" Height="24"  />
+      <Item Name="ALLOCATED_EMPLOYEE_ID" ItemType="Text Item" ColumnName="ALLOCATED_EMPLOYEE_ID" DataType="Char" MaximumLength="36" Prompt="Custodian Emp ID" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="132" Width="260" Height="24" LovName="LOV_ACTIVE_EMPLOYEES" />
+      <Item Name="BTN_ACTION" ItemType="Push Button" DatabaseItem="false" Label="Lock &amp; Allocate Asset" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="166" Width="180" Height="28">
+        <Trigger Name="WHEN-BUTTON-PRESSED" TriggerText="LOCK_RECORD; pkg_hcm_asset.allocate_asset(:ASSETS.ID, :ASSETS.ALLOCATED_EMPLOYEE_ID, SYSDATE + 365, NULL, USER, 'Allocated via Forms'); COMMIT_FORM;"/>
+      </Item>
+      <Relation Name="REL_MASTER_DETAIL" DetailBlock="ASSET_ALLOCATIONS" JoinCondition="ASSET_ALLOCATIONS.ASSET_ID = ASSETS.ID" PreventMasterlessOperations="true" DeleteRecord="Isolated"/>
+    </Block>
+    <Block Name="ASSET_ALLOCATIONS" DatabaseBlock="true" QueryDataSourceName="ASSET_ALLOCATIONS" DMLDataName="ASSET_ALLOCATIONS" RecordsDisplayCount="6" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="EMPLOYEE_ID" ItemType="Text Item" ColumnName="EMPLOYEE_ID" DataType="Char" MaximumLength="36" Prompt="Employee ID" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="40" YPosition="320" Width="160" Height="24"/>
+      <Item Name="ALLOCATED_DATE" ItemType="Text Item" ColumnName="ALLOCATED_DATE" DataType="Date" MaximumLength="15" Prompt="Allocated" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="210" YPosition="320" Width="160" Height="24"/>
+      <Item Name="STATUS" ItemType="Text Item" ColumnName="STATUS" DataType="Char" MaximumLength="30" Prompt="Custody Status" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="380" YPosition="320" Width="160" Height="24"/>
+    </Block>
+    <ProgramUnit Name="PU_EXEC_ACTION" ProgramUnitType="Procedure" ProgramUnitText="PROCEDURE pu_exec_action IS BEGIN LOCK_RECORD; COMMIT_FORM; END;"/>
+    <Trigger Name="WHEN-NEW-FORM-INSTANCE" TriggerText="SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW, WINDOW_STATE, MAXIMIZE); EXECUTE_QUERY;"/>
+    <Trigger Name="ON-ERROR" TriggerText="DECLARE v_err VARCHAR2(200) := ERROR_TYPE || '-' || TO_CHAR(ERROR_CODE) || ': ' || ERROR_TEXT; BEGIN SET_ALERT_PROPERTY('ALT_ERROR', ALERT_MESSAGE_TEXT, v_err); IF SHOW_ALERT('ALT_ERROR') = ALERT_BUTTON1 THEN NULL; END IF; RAISE FORM_TRIGGER_FAILURE; END;"/>
+  </FormModule>
+</Module>

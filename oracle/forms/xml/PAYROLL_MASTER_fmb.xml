@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="PAYROLL_MASTER" MenuModule="HCM_MAIN_MENU" ConsoleWindow="WIN_MAIN">
+    <Coordinate CharacterCellWidth="7" CharacterCellHeight="14" CoordinateSystem="Real" RealUnit="Pixel"/>
+    <Alert Name="ALT_ERROR" AlertStyle="Stop" Title="Enterprise HCM Error" AlertMessage="Validation error encountered." Button1Label="OK"/>
+    <Alert Name="ALT_CONFIRM" AlertStyle="Caution" Title="Confirm Governance Action" AlertMessage="Confirm submitting changes?" Button1Label="Approve" Button2Label="Cancel"/>
+    <Window Name="WIN_MAIN" Title="Salary Structures &amp;amp; Compensation History" Width="960" Height="620" PrimaryCanvas="CNV_MAIN"/>
+    <Canvas Name="CNV_MAIN" CanvasType="Tab" WindowName="WIN_MAIN" Width="960" Height="620" ViewportWidth="960" ViewportHeight="620">
+      <TabPage Name="TP_CORE" Label="Core Record"/>
+      <TabPage Name="TP_DETAIL" Label="Related &amp; Audit Details"/>
+    </Canvas>
+    <Block Name="EMPLOYEES" DatabaseBlock="true" QueryDataSourceName="EMPLOYEES" DMLDataName="EMPLOYEES" OrderByClause="EMPLOYEE_CODE" LockMode="Automatic" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="ID" ItemType="Text Item" ColumnName="ID" DataType="Char" MaximumLength="36" Prompt="Employee ID" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="30" Width="260" Height="24"  />
+      <Item Name="EMPLOYEE_CODE" ItemType="Text Item" ColumnName="EMPLOYEE_CODE" DataType="Char" MaximumLength="30" Prompt="Code" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="64" Width="260" Height="24"  />
+      <Item Name="FIRST_NAME" ItemType="Text Item" ColumnName="FIRST_NAME" DataType="Char" MaximumLength="80" Prompt="First Name" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="98" Width="260" Height="24"  />
+      <Item Name="EMAIL" ItemType="Text Item" ColumnName="EMAIL" DataType="Char" MaximumLength="150" Prompt="Email" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="132" Width="260" Height="24"  />
+      <Item Name="BTN_ACTION" ItemType="Push Button" DatabaseItem="false" Label="Detect Variance &amp; Save" CanvasName="CNV_MAIN" TabPageName="TP_CORE" XPosition="160" YPosition="166" Width="180" Height="28">
+        <Trigger Name="WHEN-BUTTON-PRESSED" TriggerText="pkg_hcm_payroll.detect_salary_variance(:EMPLOYEES.ID, :EMPLOYEE_SALARY_HISTORY.GROSS_SALARY, TO_CHAR(SYSDATE,'YYYY-MM'), USER); COMMIT_FORM;"/>
+      </Item>
+      <Relation Name="REL_MASTER_DETAIL" DetailBlock="EMPLOYEE_SALARY_HISTORY" JoinCondition="EMPLOYEE_SALARY_HISTORY.EMPLOYEE_ID = EMPLOYEES.ID" PreventMasterlessOperations="true" DeleteRecord="Isolated"/>
+    </Block>
+    <Block Name="EMPLOYEE_SALARY_HISTORY" DatabaseBlock="true" QueryDataSourceName="EMPLOYEE_SALARY_HISTORY" DMLDataName="EMPLOYEE_SALARY_HISTORY" RecordsDisplayCount="6" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="BASIC_SALARY" ItemType="Text Item" ColumnName="BASIC_SALARY" DataType="Number" MaximumLength="20" Prompt="Basic" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="40" YPosition="320" Width="160" Height="24"/>
+      <Item Name="GROSS_SALARY" ItemType="Text Item" ColumnName="GROSS_SALARY" DataType="Number" MaximumLength="20" Prompt="Gross" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="210" YPosition="320" Width="160" Height="24"/>
+      <Item Name="PF_DEDUCTION" ItemType="Text Item" ColumnName="PF_DEDUCTION" DataType="Number" MaximumLength="20" Prompt="PF" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="380" YPosition="320" Width="160" Height="24"/>
+      <Item Name="EFFECTIVE_FROM" ItemType="Text Item" ColumnName="EFFECTIVE_FROM" DataType="Date" MaximumLength="15" Prompt="Effective" CanvasName="CNV_MAIN" TabPageName="TP_DETAIL" XPosition="550" YPosition="320" Width="160" Height="24"/>
+    </Block>
+    <ProgramUnit Name="PU_EXEC_ACTION" ProgramUnitType="Procedure" ProgramUnitText="PROCEDURE pu_exec_action IS BEGIN COMMIT_FORM; END;"/>
+    <Trigger Name="WHEN-NEW-FORM-INSTANCE" TriggerText="SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW, WINDOW_STATE, MAXIMIZE); EXECUTE_QUERY;"/>
+    <Trigger Name="ON-ERROR" TriggerText="DECLARE v_err VARCHAR2(200) := ERROR_TYPE || '-' || TO_CHAR(ERROR_CODE) || ': ' || ERROR_TEXT; BEGIN SET_ALERT_PROPERTY('ALT_ERROR', ALERT_MESSAGE_TEXT, v_err); IF SHOW_ALERT('ALT_ERROR') = ALERT_BUTTON1 THEN NULL; END IF; RAISE FORM_TRIGGER_FAILURE; END;"/>
+  </FormModule>
+</Module>

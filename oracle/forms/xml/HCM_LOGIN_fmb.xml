@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="HCM_LOGIN" MenuModule="HCM_MAIN_MENU" ConsoleWindow="WIN_MAIN">
+    <Coordinate CharacterCellWidth="7" CharacterCellHeight="14" CoordinateSystem="Real" RealUnit="Pixel"/>
+    <Alert Name="ALT_ERROR" AlertStyle="Stop" Title="Enterprise HCM Error" AlertMessage="Validation error encountered." Button1Label="OK"/>
+    <Alert Name="ALT_CONFIRM" AlertStyle="Caution" Title="Confirm Governance Action" AlertMessage="Confirm submitting changes?" Button1Label="Approve" Button2Label="Cancel"/>
+    <Window Name="WIN_MAIN" Title="Enterprise HCM - Secure Forms Sign In" Width="960" Height="620" PrimaryCanvas="CNV_MAIN"/>
+    <Canvas Name="CNV_MAIN" CanvasType="Content" WindowName="WIN_MAIN" Width="960" Height="620" ViewportWidth="960" ViewportHeight="620"/>
+    <Block Name="USERS" DatabaseBlock="true" QueryDataSourceName="USERS" DMLDataName="USERS" OrderByClause="EMAIL" LockMode="Automatic" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="EMAIL" ItemType="Text Item" ColumnName="EMAIL" DataType="Char" MaximumLength="150" Prompt="Corporate Email" CanvasName="CNV_MAIN"  XPosition="160" YPosition="30" Width="260" Height="24"  />
+      <Item Name="FIRST_NAME" ItemType="Text Item" ColumnName="FIRST_NAME" DataType="Char" MaximumLength="80" Prompt="First Name" CanvasName="CNV_MAIN"  XPosition="160" YPosition="64" Width="260" Height="24"  />
+      <Item Name="LAST_NAME" ItemType="Text Item" ColumnName="LAST_NAME" DataType="Char" MaximumLength="80" Prompt="Last Name" CanvasName="CNV_MAIN"  XPosition="160" YPosition="98" Width="260" Height="24"  />
+      <Item Name="BTN_ACTION" ItemType="Push Button" DatabaseItem="false" Label="Verify Active Account" CanvasName="CNV_MAIN"  XPosition="160" YPosition="132" Width="180" Height="28">
+        <Trigger Name="WHEN-BUTTON-PRESSED" TriggerText="pkg_hcm_security.validate_user_active(:USERS.EMAIL); CALL_FORM('HCM_MAIN_MENU');"/>
+      </Item>
+    </Block>
+    <ProgramUnit Name="PU_EXEC_ACTION" ProgramUnitType="Procedure" ProgramUnitText="PROCEDURE pu_verify_login IS BEGIN pkg_hcm_security.validate_user_active(:USERS.EMAIL); END;"/>
+    <Trigger Name="WHEN-NEW-FORM-INSTANCE" TriggerText="SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW, WINDOW_STATE, MAXIMIZE); EXECUTE_QUERY;"/>
+    <Trigger Name="ON-ERROR" TriggerText="DECLARE v_err VARCHAR2(200) := ERROR_TYPE || '-' || TO_CHAR(ERROR_CODE) || ': ' || ERROR_TEXT; BEGIN SET_ALERT_PROPERTY('ALT_ERROR', ALERT_MESSAGE_TEXT, v_err); IF SHOW_ALERT('ALT_ERROR') = ALERT_BUTTON1 THEN NULL; END IF; RAISE FORM_TRIGGER_FAILURE; END;"/>
+  </FormModule>
+</Module>

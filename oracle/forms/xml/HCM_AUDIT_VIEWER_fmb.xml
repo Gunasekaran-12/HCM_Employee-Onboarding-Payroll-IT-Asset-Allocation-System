@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="HCM_AUDIT_VIEWER" MenuModule="HCM_MAIN_MENU" ConsoleWindow="WIN_MAIN">
+    <Coordinate CharacterCellWidth="7" CharacterCellHeight="14" CoordinateSystem="Real" RealUnit="Pixel"/>
+    <Alert Name="ALT_ERROR" AlertStyle="Stop" Title="Enterprise HCM Error" AlertMessage="Validation error encountered." Button1Label="OK"/>
+    <Alert Name="ALT_CONFIRM" AlertStyle="Caution" Title="Confirm Governance Action" AlertMessage="Confirm submitting changes?" Button1Label="Approve" Button2Label="Cancel"/>
+    <Window Name="WIN_MAIN" Title="Compliance Evidence Center (Immutable Audit Log)" Width="960" Height="620" PrimaryCanvas="CNV_MAIN"/>
+    <Canvas Name="CNV_MAIN" CanvasType="Content" WindowName="WIN_MAIN" Width="960" Height="620" ViewportWidth="960" ViewportHeight="620"/>
+    <Block Name="AUDIT_LOGS" DatabaseBlock="true" QueryDataSourceName="AUDIT_LOGS" DMLDataName="AUDIT_LOGS" OrderByClause="CREATED_AT DESC" LockMode="Automatic" InsertAllowed="false" UpdateAllowed="false" DeleteAllowed="false">
+      <Item Name="ID" ItemType="Text Item" ColumnName="ID" DataType="Char" MaximumLength="36" Prompt="Audit ID" CanvasName="CNV_MAIN"  XPosition="160" YPosition="30" Width="260" Height="24"  InsertAllowed="false" UpdateAllowed="false"/>
+      <Item Name="ACTION" ItemType="Text Item" ColumnName="ACTION" DataType="Char" MaximumLength="80" Prompt="Action" CanvasName="CNV_MAIN"  XPosition="160" YPosition="64" Width="260" Height="24"  InsertAllowed="false" UpdateAllowed="false"/>
+      <Item Name="ACTOR_NAME" ItemType="Text Item" ColumnName="ACTOR_NAME" DataType="Char" MaximumLength="150" Prompt="Actor" CanvasName="CNV_MAIN"  XPosition="160" YPosition="98" Width="260" Height="24"  InsertAllowed="false" UpdateAllowed="false"/>
+      <Item Name="ENTITY_TYPE" ItemType="Text Item" ColumnName="ENTITY_TYPE" DataType="Char" MaximumLength="60" Prompt="Entity Type" CanvasName="CNV_MAIN"  XPosition="160" YPosition="132" Width="260" Height="24"  InsertAllowed="false" UpdateAllowed="false"/>
+      <Item Name="CORRELATION_ID" ItemType="Text Item" ColumnName="CORRELATION_ID" DataType="Char" MaximumLength="64" Prompt="Correlation ID" CanvasName="CNV_MAIN"  XPosition="160" YPosition="166" Width="260" Height="24"  InsertAllowed="false" UpdateAllowed="false"/>
+      <Item Name="CHECKSUM_SHA256" ItemType="Text Item" ColumnName="CHECKSUM_SHA256" DataType="Char" MaximumLength="64" Prompt="SHA-256 Chain" CanvasName="CNV_MAIN"  XPosition="160" YPosition="200" Width="260" Height="24"  InsertAllowed="false" UpdateAllowed="false"/>
+      <Item Name="BTN_ACTION" ItemType="Push Button" DatabaseItem="false" Label="Refresh Evidence" CanvasName="CNV_MAIN"  XPosition="160" YPosition="234" Width="180" Height="28">
+        <Trigger Name="WHEN-BUTTON-PRESSED" TriggerText="EXECUTE_QUERY;"/>
+      </Item>
+    </Block>
+    <ProgramUnit Name="PU_EXEC_ACTION" ProgramUnitType="Procedure" ProgramUnitText="PROCEDURE pu_exec_action IS BEGIN EXECUTE_QUERY; END;"/>
+    <Trigger Name="WHEN-NEW-FORM-INSTANCE" TriggerText="SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW, WINDOW_STATE, MAXIMIZE); EXECUTE_QUERY;"/>
+    <Trigger Name="ON-ERROR" TriggerText="DECLARE v_err VARCHAR2(200) := ERROR_TYPE || '-' || TO_CHAR(ERROR_CODE) || ': ' || ERROR_TEXT; BEGIN SET_ALERT_PROPERTY('ALT_ERROR', ALERT_MESSAGE_TEXT, v_err); IF SHOW_ALERT('ALT_ERROR') = ALERT_BUTTON1 THEN NULL; END IF; RAISE FORM_TRIGGER_FAILURE; END;"/>
+  </FormModule>
+</Module>

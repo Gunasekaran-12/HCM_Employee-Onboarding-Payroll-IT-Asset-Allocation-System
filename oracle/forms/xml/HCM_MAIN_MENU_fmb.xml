@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module version="141020000" xmlns="http://xmlns.oracle.com/Forms">
+  <FormModule Name="HCM_MAIN_MENU" MenuModule="HCM_MAIN_MENU" ConsoleWindow="WIN_MAIN">
+    <Coordinate CharacterCellWidth="7" CharacterCellHeight="14" CoordinateSystem="Real" RealUnit="Pixel"/>
+    <Alert Name="ALT_ERROR" AlertStyle="Stop" Title="Enterprise HCM Error" AlertMessage="Validation error encountered." Button1Label="OK"/>
+    <Alert Name="ALT_CONFIRM" AlertStyle="Caution" Title="Confirm Governance Action" AlertMessage="Confirm submitting changes?" Button1Label="Approve" Button2Label="Cancel"/>
+    <Window Name="WIN_MAIN" Title="Oracle Enterprise HCM - Executive Command Portal" Width="960" Height="620" PrimaryCanvas="CNV_MAIN"/>
+    <Canvas Name="CNV_MAIN" CanvasType="Content" WindowName="WIN_MAIN" Width="960" Height="620" ViewportWidth="960" ViewportHeight="620"/>
+    <Block Name="DEPARTMENTS" DatabaseBlock="true" QueryDataSourceName="DEPARTMENTS" DMLDataName="DEPARTMENTS" OrderByClause="NAME" LockMode="Automatic" InsertAllowed="true" UpdateAllowed="true" DeleteAllowed="false">
+      <Item Name="CODE" ItemType="Text Item" ColumnName="CODE" DataType="Char" MaximumLength="30" Prompt="Dept Code" CanvasName="CNV_MAIN"  XPosition="160" YPosition="30" Width="260" Height="24"  />
+      <Item Name="NAME" ItemType="Text Item" ColumnName="NAME" DataType="Char" MaximumLength="100" Prompt="Department Name" CanvasName="CNV_MAIN"  XPosition="160" YPosition="64" Width="260" Height="24"  />
+      <Item Name="HEAD_NAME" ItemType="Text Item" ColumnName="HEAD_NAME" DataType="Char" MaximumLength="120" Prompt="Department Head" CanvasName="CNV_MAIN"  XPosition="160" YPosition="98" Width="260" Height="24"  />
+      <Item Name="BTN_ACTION" ItemType="Push Button" DatabaseItem="false" Label="Open Lifecycle Tower" CanvasName="CNV_MAIN"  XPosition="160" YPosition="132" Width="180" Height="28">
+        <Trigger Name="WHEN-BUTTON-PRESSED" TriggerText="CALL_FORM('LIFECYCLE_CONTROL_TOWER');"/>
+      </Item>
+    </Block>
+    <ProgramUnit Name="PU_EXEC_ACTION" ProgramUnitType="Procedure" ProgramUnitText="PROCEDURE pu_exec_action IS BEGIN GO_BLOCK('DEPARTMENTS'); EXECUTE_QUERY; END;"/>
+    <Trigger Name="WHEN-NEW-FORM-INSTANCE" TriggerText="SET_WINDOW_PROPERTY(FORMS_MDI_WINDOW, WINDOW_STATE, MAXIMIZE); EXECUTE_QUERY;"/>
+    <Trigger Name="ON-ERROR" TriggerText="DECLARE v_err VARCHAR2(200) := ERROR_TYPE || '-' || TO_CHAR(ERROR_CODE) || ': ' || ERROR_TEXT; BEGIN SET_ALERT_PROPERTY('ALT_ERROR', ALERT_MESSAGE_TEXT, v_err); IF SHOW_ALERT('ALT_ERROR') = ALERT_BUTTON1 THEN NULL; END IF; RAISE FORM_TRIGGER_FAILURE; END;"/>
+  </FormModule>
+</Module>
